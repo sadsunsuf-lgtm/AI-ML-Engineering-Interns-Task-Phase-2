@@ -1,55 +1,22 @@
-Task 1: News Topic Classifier Using BERT
-🚀 Live Demo
-Interact with the live model here: https://huggingface.co/spaces/SanaNasir/News-Topic-Classifier
+# Task 1: News topic classifier with BERT
 
-🎯 Objective
-The goal of this task was to develop a high-performance Natural Language Processing (NLP) system capable of automatically categorizing news headlines into four distinct topics: World, Sports, Business, and Sci/Tech. This involved leveraging Transfer Learning by fine-tuning a pre-trained BERT model to handle real-world text classification.
+Sorts a news headline into World, Sports, Business or Sci/Tech.
 
-📊 Dataset
-The AG News Dataset (via Hugging Face Datasets) was used for this project. It consists of thousands of news articles categorized into four classes, providing a robust foundation for training and evaluation.
+**[Try the demo on Hugging Face](https://huggingface.co/spaces/SanaNasir/News-Topic-Classifier)**. It sleeps when nobody uses it, so the first visit is slow.
 
-🛠️ Methodology & Approach
-Tokenization & Preprocessing:
+## How it works
 
-Utilized AutoTokenizer from bert-base-uncased.
+- **Data:** AG News, using 10,000 items for training and 2,000 for testing.
+- **Model:** `bert-base-uncased` with a layer for the 4 topics, fine-tuned for 2 epochs with the Hugging Face Trainer in Google Colab.
+- **Result:** 91.2% accuracy and 91.3% F1 on the 2,000 test items.
+- **Page:** a Gradio app that shows the topic of the headline you type.
 
-Applied padding and truncation to handle varying headline lengths.
+No other type of model was trained on the same data, so this project does not show how much BERT adds over a simpler method.
 
-Model Development:
+## Files
 
-Fine-tuned the bert-base-uncased transformer model.
+- `Task1_News_Topic_Classifier_BERT.ipynb`: training and evaluation. Open it in Google Colab with a GPU.
+- `app.py` and `requirements.txt`: the Gradio page.
+- Three screenshots of the demo.
 
-Implemented a sequence classification head for the 4 target labels.
-
-Training & Evaluation:
-
-Trained using the Hugging Face Trainer API in Google Colab.
-
-Evaluated performance using Accuracy and F1-Score to ensure balanced classification.
-
-Deployment:
-
-Designed an attractive UI using Gradio Blocks.
-
-Deployed a permanent, "lifetime free" version on Hugging Face Spaces.
-
-📈 Key Results & Observations
-Performance: The model achieved high accuracy, effectively distinguishing between technical and sporting news.
-
-Insight: Fine-tuning BERT proved significantly more effective than traditional ML methods, as the model understands the context of words rather than just frequency.
-
-Deployment: Moving from Colab to Hugging Face required careful handling of model serialization (saving model.safetensors and tokenizer.json) and environment dependencies.
-
-💡 Skills Gained
-NLP & Transformers: Deep dive into the BERT architecture.
-
-Transfer Learning: Adapting large-scale pre-trained models to specific tasks.
-
-End-to-End Deployment: Managing the full lifecycle from training to a live URL.
-
-📁 Repository Structure
-Task1_News_Topic_Classifier_BERT.ipynb: Training and evaluation notebook.
-
-app.py: Gradio interface code for deployment.
-
-requirements.txt: Environment dependencies for Hugging Face.
+The trained model files are too large for this folder. They are in the [files of the demo](https://huggingface.co/spaces/SanaNasir/News-Topic-Classifier/tree/main). To run the page on your computer, clone that Space, because `app.py` looks for the model in its own folder.

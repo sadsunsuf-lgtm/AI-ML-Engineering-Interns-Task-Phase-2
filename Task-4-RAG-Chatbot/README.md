@@ -1,66 +1,76 @@
-🤖 Task 4: Agentic PDF RAG Chatbot
-An advanced Retrieval-Augmented Generation (RAG) system that allows users to upload PDF documents and engage in a context-aware conversation. Built using the LangChain ecosystem and powered by the Llama-3.1-8b model via Groq for lightning-fast inference.
+# Task 4: PDF chatbot
 
-🚀 Live Demo
-https://huggingface.co/spaces/SanaNasir/agentic-rag-pdf
+Upload a PDF and ask questions about it. The answers come from the text of your document, and the page shows which pages it looked at. Without an upload, you chat with a sample document.
 
-✨ Key Features
-Intelligent PDF Parsing: Automatically extracts and chunks text from uploaded PDFs using PyPDFLoader.
+Demo: [Hugging Face Space](https://huggingface.co/spaces/SanaNasir/agentic-rag-pdf)
 
-Agentic Memory: Maintains conversation history using ConversationBufferMemory, allowing for natural follow-up questions.
+## How it works
 
-High-Speed RAG: Utilizes FAISS (Facebook AI Similarity Search) and HuggingFaceEmbeddings for sub-second retrieval.
+1. `pypdf` reads the PDF and the text is cut into overlapping parts.
+2. A small model (`all-MiniLM-L6-v2`) turns each part into numbers, and FAISS finds the parts closest to your question.
+3. A model on Groq writes the answer from those parts and your last 5 questions.
 
-Professional UI: A sleek, custom-styled Streamlit interface with high-visibility components designed for ease of use.
+Built with Streamlit, LangChain, FAISS and Groq.
 
-Global Content Intelligence: Capable of auditing and grading document quality in real-time.
+## Run it
 
-🛠️ Tech Stack
-Language: Python 3.11
+You need Python 3.11 and a [Groq API key](https://console.groq.com/keys).
 
-Framework: Streamlit
-
-Orchestration: LangChain (using langchain-classic and langchain-text-splitters)
-
-LLM Engine: Groq (Llama-3.1-8b-instant)
-
-Vector Database: FAISS (CPU)
-
-Embeddings: HuggingFace all-MiniLM-L6-v2
-
-Deployment: Docker on Hugging Face Spaces
-
-📂 Project Structure
-Plaintext
-Task 4/
-├── app.py                # Main Streamlit Application logic
-├── requirements.txt      # Python dependencies
-├── Dockerfile            # Container configuration for deployment
-└── .streamlit/
-    └── secrets.toml      # Local API keys (Excluded from Git)
-⚙️ Local Installation & Setup
-Clone the repository:
-
-Bash
-git clone https://github.com/sadsunsuf-lgtm/AI-ML-Engineering-Interns-Task-Phase-2.git
-cd AI-ML-Engineering-Interns-Task-Phase-2/"Task 4"
-Set up a virtual environment:
-
-Bash
+```bash
+cd Task-4-RAG-Chatbot
 python -m venv .venv
-source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
-Install dependencies:
-
-Bash
+.venv\Scripts\activate        # Mac or Linux: source .venv/bin/activate
 pip install -r requirements.txt
-Configure Secrets:
-Create a .streamlit/secrets.toml file and add your Groq API key:
+```
 
-Ini, TOML
-GROQ_API_KEY = "your_key_here"
-Run the App:
+Create the file `.streamlit/secrets.toml`. Never commit it.
 
-Bash
+```toml
+GROQ_API_KEY = "your-key"
+```
+
+```bash
 streamlit run app.py
-🛡️ Deployment Notes
-This project is containerized using Docker for consistent behavior across environments. For production deployment on Hugging Face, ensure the app_port is set to 7860 in the Space metadata and the GROQ_API_KEY is added as a Secret in the Space settings.
+```
+
+The first start downloads the search model (about 90 MB).
+
+## Settings
+
+Put these in `secrets.toml`, or in the Space settings on Hugging Face.
+
+| Setting | Default | What it does |
+| :--- | :--- | :--- |
+| `GROQ_API_KEY` | none | Needed for the answers |
+| `GROQ_MODEL` | `openai/gpt-oss-20b` | The Groq model. Groq retires models from time to time, see [its list](https://console.groq.com/docs/models) |
+| `QUESTIONS_PER_VISIT` | 20 | Questions for one visitor in one visit |
+| `QUESTIONS_PER_DAY` | 200 | Questions for all visitors together in a day |
+
+The limits protect your Groq account on a public page. They start again when the app restarts.
+
+## Limits
+
+- PDFs up to 20 MB and 300 pages.
+- Scanned PDFs without text can't be read. The app says so.
+- Parts of the PDF are sent to Groq, so don't upload private documents.
+
+## Test
+
+```bash
+pip install pytest
+pytest test_app.py
+```
+
+The tests use stand-ins for Groq and the search model, so they need no key.
+
+## Put it on Hugging Face
+
+1. Upload `app.py`, `requirements.txt`, `Dockerfile` and the `faiss_index_store` folder to a Docker Space.
+2. Keep `sdk: docker` and `app_port: 7860` at the top of the Space's own README.
+3. Add `GROQ_API_KEY` as a secret in the Space settings.
+
+## Files
+
+- `app.py`: the app. `test_app.py`: its tests.
+- `faiss_index_store/`: the sample document, *Hands-On Python* by Dr. Andrew N. Harrington, [CC BY-NC-SA 3.0 US](https://creativecommons.org/licenses/by-nc-sa/3.0/us/), prepared for search.
+- `Task4_RAG_Chatbot_Logic.ipynb`: the first experiments. The PDF next to it is an export of the first version, with the retired Llama 3.1 model.

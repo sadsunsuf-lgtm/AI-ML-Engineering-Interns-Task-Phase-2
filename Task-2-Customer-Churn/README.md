@@ -1,47 +1,46 @@
-Task 2: End-to-End ML Pipeline with Scikit-learn
-🎯 Objective
-To build a reusable, production-ready machine learning pipeline for predicting customer churn. The goal was to ensure the model is fully exportable, allowing for seamless transition from training to a real-world application environment.
+# Task 2: Customer churn pipeline
 
-🛠️ Methodology & Approach
-Data Cleaning: Preprocessed the Telco Churn dataset by handling missing values in the TotalCharges column and removing non-predictive features like customerID.
+Predicts which customers of a phone and internet company will leave. The cleaning of the columns and the model are saved together in one file.
 
-Pipeline Construction:
+## Results
 
-Numerical Data: Scaled features using StandardScaler.
+Both models were tuned with the same 5-fold cross-validation on 5,625 customers and then tested on 1,407 others.
 
-Categorical Data: Transformed text categories using OneHotEncoder.
+| Model | Cross-validation accuracy | Test accuracy | Leavers found | AUC |
+| :--- | ---: | ---: | ---: | ---: |
+| Always "will stay" | 73.4% | 73.4% | 0% | 0.50 |
+| Logistic Regression (saved) | 80.7% | 78.8% | 52% | 0.83 |
+| Random Forest | 80.4% | 79.6% | 49% | 0.83 |
 
-Automation: Used ColumnTransformer and the Pipeline API to bundle preprocessing and model training into a single workflow.
+- The two models are nearly equal. Logistic Regression is saved because it did slightly better in cross-validation.
+- The model misses about half of the customers who leave.
+- How long someone has been a customer matters most, followed by the internet service and the monthly charges.
 
-Model Development:
+## Use the saved model
 
-Compared Logistic Regression and Random Forest models.
+```bash
+pip install -r requirements.txt
+```
 
-Applied GridSearchCV for intensive hyperparameter tuning to find the best model settings.
+```python
+import joblib
+import pandas as pd
 
-Serialization: Exported the complete pipeline using joblib for model reusability.
+model = joblib.load("churn_pipeline_model.joblib")
+customer = pd.DataFrame([{
+    "gender": "Female", "SeniorCitizen": 0, "Partner": "Yes", "Dependents": "No",
+    "tenure": 2, "PhoneService": "Yes", "MultipleLines": "No",
+    "InternetService": "Fiber optic", "OnlineSecurity": "No", "OnlineBackup": "No",
+    "DeviceProtection": "No", "TechSupport": "No", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Month-to-month", "PaperlessBilling": "Yes",
+    "PaymentMethod": "Electronic check", "MonthlyCharges": 70.7, "TotalCharges": 151.65,
+}])
+print(f"Chance of leaving: {model.predict_proba(customer)[0, 1]:.0%}")
+```
 
-📈 Key Results & Insights
-Best Model: Logistic Regression.
+The file needs scikit-learn 1.8.0, the version in `requirements.txt`.
 
-Accuracy: 78.7%.
+## Files
 
-Observations: The model shows that contract type and monthly charges are significant indicators of customer churn.
-
-Visualizations: Included a Confusion Matrix to evaluate precision and recall, ensuring the model's reliability in identifying actual churners.
-
-💡 Skills Gained
-Constructing production-grade ML pipelines using Scikit-learn.
-
-Hyperparameter optimization via GridSearch.
-
-Model export and production-readiness practices.
-
-Data cleaning and visualization for binary classification.
-
-📁 Repository Structure
-Task2_Customer_Churn_Pipeline.ipynb: The complete development notebook.
-
-churn_pipeline_model.joblib: The exported, ready-to-use model file.
-
-README.md: Project documentation.
+- `Task2_Customer_Churn_Pipeline.ipynb`: the full notebook. It downloads the Telco Customer Churn data itself.
+- `churn_pipeline_model.joblib`: the saved pipeline.

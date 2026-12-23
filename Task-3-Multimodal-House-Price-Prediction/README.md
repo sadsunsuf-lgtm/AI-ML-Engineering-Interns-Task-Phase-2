@@ -1,19 +1,35 @@
-# Multimodal AI: Housing Price Prediction (Images + Tabular)
+# Task 3: House prices from photos and numbers
 
-## 🎯 Objective
-This project aims to predict real estate market values by combining two different types of data (modalities):
-1. **Structured Data:** Numerical stats like bedrooms, bathrooms, and square footage.
-2. **Visual Data:** Frontal images of houses to capture "curb appeal" and architectural features.
+Predicts the price of a house from its bedrooms, bathrooms, area and front photo. A small CNN reads the photo, another small network reads the numbers, and a last part joins both into one price.
 
-This approach mimics how human experts evaluate properties—by looking at both the numbers and the actual appearance.
+## Do the photos help?
 
-## 🛠 Methodology & Approach
-- **Image Processing:** Used a Convolutional Neural Network (CNN) to extract visual features from 64x64 property images.
-- **Structured Processing:** Scaled numerical features and processed them through a Feed-Forward Neural Network.
-- **Feature Fusion:** Combined the outputs of both branches into a single "Concat" layer.
-- **Regression Head:** A final dense layer outputs the predicted price in USD.
+No, not in this test. The same network was trained with only the numbers, only the photo, and both. Each version was trained 3 times on 401 houses and tested on 134 others.
 
-## 📊 Key Results & Observations
-- **Architecture:** Successfully implemented a multi-input Keras model.
-- **Insights:** The model learned that image features provide a significant "vibe" weight to the price that numerical data alone cannot capture.
-- **Metrics:** Evaluated using Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE) to ensure prediction accuracy.
+| Model | Average error (MAE) |
+| :--- | ---: |
+| Always the average price | $328,195 |
+| Numbers only | **$282,633** |
+| Photo only | $360,040 |
+| Numbers and photo | $334,913 |
+
+About 400 small photos are too few to train a CNN from nothing. The next thing to try is a network that already knows images, such as MobileNet.
+
+## Try it
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Enter the details, add a front photo and press "Estimate the price". The page uses the model with numbers and photo, from the first training run. Its own average error is about $381,000, so treat its estimates as a demo and not as real prices.
+
+## Train it again
+
+Open `Task3_Multimodal_Housing_Price_Prediction.ipynb` and run all cells. It downloads the [Houses dataset](https://github.com/emanhamed/Houses-dataset) (Ahmed and Moustafa, 2016) itself. Training took about 4 minutes on a normal processor.
+
+## Files
+
+- `multimodal_house_model.keras`: the trained model with numbers and photo.
+- `scaling.json`: the lowest and highest values of the training houses, which the app needs to prepare its inputs.
+- The PDF is an export of the first version of the notebook.
